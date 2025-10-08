@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <title>لعبة الرجل المشنوق - Hangman</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #fff;
+      font-family: 'Arial', sans-serif;
+      text-align: center;
+      padding: 40px;
+    }
+
+    #category {
+      margin-bottom: 20px;
+      font-size: 20px;
+    }
+
+    #wordDisplay {
+      font-size: 40px;
+      letter-spacing: 15px;
+      margin: 20px 0;
+    }
+
+    #letters {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .letter {
+      padding: 10px 15px;
+      background: #333;
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .letter:disabled {
+      background: #555;
+      cursor: not-allowed;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-size: 24px;
+      color: #0f0;
+    }
+
+    #triesLeft {
+      font-size: 18px;
+      margin-top: 10px;
+    }
+
+    #restartBtn {
+      margin-top: 30px;
+      padding: 10px 20px;
+      font-size: 20px;
+      background: #0f0;
+      color: #000;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>لعبة الرجل المشنوق ✨</h1>
+  <div id="category">الفئة: <span id="catName">...</span></div>
+  <div id="wordDisplay">_ _ _</div>
+  <div id="triesLeft">محاولات متبقية: <span id="tries">6</span></div>
+  <div id="letters"></div>
+  <div id="status"></div>
+  <button id="restartBtn">إعادة اللعب</button>
+
+  <script>
+    const categories = {
+      "فواكه": ["تفاح", "موز", "عنب", "كيوي", "بطيخ"],
+      "بلاد": ["مصر", "السعودية", "لبنان", "العراق", "الجزائر"],
+      "حيوانات": ["أسد", "فيل", "زرافة", "ذئب", "ثعلب"]
+    };
+
+    let selectedWord = "";
+    let displayedWord = [];
+    let triesLeft = 6;
+    let correctGuesses = 0;
+    let totalLetters = 0;
+
+    const wordDisplay = document.getElementById("wordDisplay");
+    const triesDisplay = document.getElementById("tries");
+    const lettersContainer = document.getElementById("letters");
+    const status = document.getElementById("status");
+    const restartBtn = document.getElementById("restartBtn");
+    const catName = document.getElementById("catName");
+
+    const arabicLetters = "أبجدهوزحطيكلمنسعفصقرشتثخذضظغ".split("");
+
+    function pickWord() {
+      const catKeys = Object.keys(categories);
+      const selectedCat = catKeys[Math.floor(Math.random() * catKeys.length)];
+      const words = categories[selectedCat];
+      selectedWord = words[Math.floor(Math.random() * words.length)];
+
+      catName.textContent = selectedCat;
+      totalLetters = selectedWord.length;
+      displayedWord = Array(totalLetters).fill("_");
+      wordDisplay.textContent = displayedWord.join(" ");
+    }
+
+    function createLetters() {
+      lettersContainer.innerHTML = "";
+      arabicLetters.forEach(letter => {
+        const btn = document.createElement("button");
+        btn.className = "letter";
+        btn.textContent = letter;
+        btn.onclick = () => guess(letter, btn);
+        lettersContainer.appendChild(btn);
+      });
+    }
+
+    function guess(letter, btn) {
+      btn.disabled = true;
+      let found = false;
+
+      for (let i = 0; i < selectedWord.length; i++) {
+        if (selectedWord[i] === letter) {
+          displayedWord[i] = letter;
+          found = true;
+          correctGuesses++;
+        }
+      }
+
+      wordDisplay.textContent = displayedWord.join(" ");
+
+      if (!found) {
+        triesLeft--;
+        triesDisplay.textContent = triesLeft;
+      }
+
+      checkGameStatus();
+    }
+
+    function checkGameStatus() {
+      if (correctGuesses === totalLetters) {
+        status.textContent = "🎉 مبروك! فزت!";
+        finishGame();
+      } else if (triesLeft === 0) {
+        status.textContent = `😢 خسرت! الكلمة كانت: ${selectedWord}`;
+        finishGame();
+      }
+    }
+
+    function finishGame() {
+      const buttons = document.querySelectorAll(".letter");
+      buttons.forEach(btn => btn.disabled = true);
+      restartBtn.style.display = "inline-block";
+    }
+
+    restartBtn.onclick = () => {
+      triesLeft = 6;
+      correctGuesses = 0;
+      status.textContent = "";
+      restartBtn.style.display = "none";
+      triesDisplay.textContent = triesLeft;
+      pickWord();
+      createLetters();
+    };
+
+    // البداية
+    pickWord();
+    createLetters();
+  </script>
+
+</body>
+</html>
